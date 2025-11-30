@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Order #{{ order.id }}</h1>
+
+  <p><strong>Customer:</strong> {{ order.customer.name if order.customer else "Walk-in" }}</p>
+  <p><strong>Created by:</strong> {{ order.created_by.username if order.created_by else "Unknown" }}</p>
+  <p><strong>Created at:</strong> {{ order.created_at }}</p>
+  <p><strong>Status:</strong> {{ order.get_status_display }}</p>
+
+  <h3>Items</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Product</th>
+        <th>Unit price</th>
+        <th>Quantity</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ item.product.name }}</td>
+        <td>{{ item.unit_price }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>{{ item.subtotal }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>Total: {{ total }}</h3>
+
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+        <li class="{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <form method="post" style="margin-top:20px;">
+    {% csrf_token %}
+    {% if order.status != 'PAID' %}
+      <button type="submit" name="finalize">Finalize Order (decrease stock)</button>
+    {% endif %}
+    {% if order.status != 'CANCELLED' and order.status != 'PAID' %}
+      <button type="submit" name="cancel">Cancel Order</button>
+    {% endif %}
+  </form>
+
+  <p style="margin-top:12px;">
+    <a href="{% url 'core:order_create' %}">Create another order</a> |
+    <a href="/admin/core/order/">Open in admin</a>
+  </p>
+{% endblock %}

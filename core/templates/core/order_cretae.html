@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Create Order</h1>
+
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+        <li class="{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <fieldset>
+      <legend>Order</legend>
+      {{ form.as_p }}
+    </fieldset>
+
+    <fieldset>
+      <legend>Items</legend>
+      {{ formset.management_form }}
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Unit price</th>
+            <th>Remove</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in formset %}
+            <tr>
+              <td>{{ f.product }}</td>
+              <td>{{ f.quantity }}</td>
+              <td>{{ f.unit_price }}</td>
+              <td>{{ f.DELETE }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </fieldset>
+
+    <button type="submit">Save Order (auto-finalize)</button>
+  </form>
+{% endblock %}
